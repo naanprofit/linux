@@ -25,3 +25,4 @@ rdma_rxe-y := \
 	rxe_hw_counters.o
 
 rdma_rxe-$(CONFIG_INFINIBAND_ON_DEMAND_PAGING) += rxe_odp.o
+rdma_rxe-$(CONFIG_RDMA_RXE_USB4_NET) += rxe_usb4.o
