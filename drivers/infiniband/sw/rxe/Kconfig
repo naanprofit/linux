@@ -25,3 +25,12 @@ config RDMA_RXE
 	following wiki page under "configure Soft-RoCE (RXE)" section:
 
 	https://github.com/linux-rdma/rdma-core/blob/master/Documentation/rxe.md
+
+config RDMA_RXE_USB4_NET
+	bool "Auto-create RXE devices for USB4/Thunderbolt networking"
+	depends on RDMA_RXE && USB4_NET
+	help
+	  Automatically create RXE RDMA devices on top of the
+	  thunderbolt_net interfaces used for USB4/Thunderbolt networking.
+	  This provides a ready-to-use RDMA device whenever two hosts are
+	  connected with a USB-C cable via USB4/Thunderbolt.

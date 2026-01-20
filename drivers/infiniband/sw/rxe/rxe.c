@@ -8,6 +8,7 @@
 #include <net/addrconf.h>
 #include "rxe.h"
 #include "rxe_loc.h"
+#include "rxe_usb4.h"
 
 MODULE_AUTHOR("Bob Pearson, Frank Zago, John Groves, Kamal Heib");
 MODULE_DESCRIPTION("Soft RDMA transport");
@@ -254,20 +255,35 @@ static int __init rxe_module_init(void)
 		return err;
 
 	err = rxe_net_init();
-	if (err) {
-		rxe_destroy_wq();
-		return err;
-	}
+	if (err)
+		goto err_wq;
+
+#if IS_ENABLED(CONFIG_RDMA_RXE_USB4_NET)
+	err = rxe_usb4_init();
+	if (err)
+		goto err_net;
+#endif
 
 	rdma_link_register(&rxe_link_ops);
 	pr_info("loaded\n");
 	return 0;
+
+#if IS_ENABLED(CONFIG_RDMA_RXE_USB4_NET)
+err_net:
+	rxe_net_exit();
+#endif
+err_wq:
+	rxe_destroy_wq();
+	return err;
 }
 
 static void __exit rxe_module_exit(void)
 {
 	rdma_link_unregister(&rxe_link_ops);
 	ib_unregister_driver(RDMA_DRIVER_RXE);
+#if IS_ENABLED(CONFIG_RDMA_RXE_USB4_NET)
+	rxe_usb4_exit();
+#endif
 	rxe_net_exit();
 	rxe_destroy_wq();
 
